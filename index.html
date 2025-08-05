@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Cerita Kita - Untuk Dipa 💖</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(to right, #fce4ec, #f8bbd0);
+      text-align: center;
+      padding: 50px;
+      color: #880e4f;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      max-width: 700px;
+      margin: auto;
+    }
+    h1 {
+      font-size: 36px;
+      color: #ad1457;
+    }
+    .intro {
+      font-size: 18px;
+      margin-bottom: 30px;
+      color: #6a1b9a;
+    }
+    .question {
+      font-size: 20px;
+      margin-bottom: 20px;
+      min-height: 50px;
+    }
+    .answers button {
+      display: block;
+      margin: 10px auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background-color: #f06292;
+      color: white;
+      cursor: pointer;
+      width: 80%;
+      transition: background 0.3s ease;
+    }
+    .answers button:hover {
+      background-color: #ec407a;
+    }
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 18px;
+      transition: all 0.4s ease;
+    }
+    .correct {
+      color: green;
+      animation: pulse 1s ease;
+    }
+    .wrong {
+      color: red;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgmusic" autoplay loop>
+    <source src="HIVI! - Remaja (Official Lyric Video) (256).mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="correctSound">
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_5c6f7a2fe6.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="wrongSound">
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_5db39b4c14.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="container">
+    <h1>💖 Cerita Kita - Untuk Dipa 💖</h1>
+    <div class="intro">
+      Halo Dipa! Ini adalah game kecil dari Kepten buat kamu.
+      <br>Kenangan kita itu manis banget, dan aku pengen lihat seberapa kamu ingat perjalanan kita 💌
+      <br>Yuk mulai main dan rasakan kembali momen-momen indahnya 😘
+    </div>
+    <div id="game">
+      <div class="question" id="question">Loading...</div>
+      <div class="answers" id="answers"></div>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("bgmusic").volume = 0.2;
+
+    const questions = [
+      {
+        question: "Siapa nama lengkap kamu yang selalu bikin Kepten senyum-senyum sendiri?",
+        options: [
+          "Dina Amalia Putri",
+          "Diva Apriany Putri",
+          "Diva Anjani Pratiwi",
+          "Diva Ardina Putri"
+        ],
+        answer: 1
+      },
+      {
+        question: "Kapan kita menjadi sangat dekat seperti sekarang?",
+        options: [
+          "28 Oktober 2024",
+          "17 Agustus 2024",
+          "12 Februari 2025",
+          "1 Januari 2025"
+        ],
+        answer: 2
+      },
+      {
+        question: "Apa panggilan sayang Kepten buat kamu yang paling sering dipakai?",
+        options: [
+          "Dippy, Sayangg, Princess",
+          "Bunda, Ibu, Mama",
+          "Cici, Cipit, Cipa",
+          "Tuan Putri, Majikan, Lady"
+        ],
+        answer: 0
+      },
+      {
+        question: "Siapa duluan yang menyukai siapa?",
+        options: [
+          "Kita bareng",
+          "Dipa duluan sejak kelas 3 SMP",
+          "Yucup sejak awal SMA",
+          "Nggak tahu deh 😅"
+        ],
+        answer: 1
+      },
+      {
+        question: "Apa yang membuat Kepten nyaman banget sama Dipa?",
+        options: [
+          "Kecantikan dan kepintaran",
+          "Perhatian dan peduli meskipun suka ngambek",
+          "Suka marah-marah lucu",
+          "Suka traktir makan"
+        ],
+        answer: 1
+      },
+      {
+        question: "Apa harapan Kepten tentang hubungan ini?",
+        options: [
+          "Biar cepat selesai",
+          "Biar makin banyak ribut kecil",
+          "Biar komitmen kita nggak hilang karena hal kecil",
+          "Biar Dipa selalu ngambek"
+        ],
+        answer: 2
+      }
+    ];
+
+    let currentQuestion = 0;
+    const questionDiv = document.getElementById("question");
+    const answersDiv = document.getElementById("answers");
+    const resultDiv = document.getElementById("result");
+
+    const correctSound = document.getElementById("correctSound");
+    const wrongSound = document.getElementById("wrongSound");
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      questionDiv.textContent = q.question;
+      answersDiv.innerHTML = "";
+      resultDiv.textContent = "";
+      resultDiv.className = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(i);
+        answersDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(index) {
+      const correct = questions[currentQuestion].answer;
+      resultDiv.className = "";
+      if (index === correct) {
+        resultDiv.textContent = "✅ Benar banget, sayang!";
+        resultDiv.classList.add("correct");
+        correctSound.play();
+      } else {
+        resultDiv.textContent = "❌ Salah. Jawaban yang benar: " + questions[currentQuestion].options[correct];
+        resultDiv.classList.add("wrong");
+        wrongSound.play();
+      }
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        setTimeout(loadQuestion, 1800);
+      } else {
+        setTimeout(() => {
+          questionDiv.textContent = "🎉 Yeay, kamu udah selesai! Makasih ya Dipa udah main dan selalu jadi satu-satunya untuk Kepten 💖";
+          answersDiv.innerHTML = "";
+          resultDiv.innerHTML = "💌 Sekarang waktunya kamu bilang: 'Aku juga sayang kamu bangettt, Kepten! 😘'";
+        }, 2200);
+      }
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
